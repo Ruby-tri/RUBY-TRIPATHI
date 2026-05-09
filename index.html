@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Ruby Tripathi | Stellar Nexus | 3D Starfall Portfolio</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a1a;
+      color: #f0f0f0;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ---------- 3D STARFALL CANVAS BACKGROUND (STARS KI BARISH) ---------- */
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Main content layer */
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Glassmorphic / dark-yellow-white aesthetic */
+    :root {
+      --dark-bg: rgba(10, 10, 26, 0.7);
+      --glass-edge: rgba(255, 215, 0, 0.25);
+      --gold-glow: rgba(255, 215, 0, 0.4);
+      --white-soft: #fef9e8;
+      --yellow-accent: #ffd966;
+      --deep-space: #0b0b1f;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      backdrop-filter: blur(12px);
+      background: rgba(5, 5, 15, 0.7);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      z-index: 100;
+      font-weight: 600;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #fff5cf, #ffd966);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      font-weight: 800;
+    }
+
+    .logo i {
+      color: #ffd966;
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+      margin-right: 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #fff2db;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: #ffd966;
+      text-shadow: 0 0 6px rgba(255, 217, 0, 0.6);
+    }
+
+    /* Sections */
+    section {
+      padding: 5rem 6%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .hero-text {
+      flex: 1.4;
+    }
+
+    .hero-text .greeting {
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: #ffd966;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2.5rem, 6vw, 4.8rem);
+      font-weight: 800;
+      margin: 0.8rem 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .hero-text .name-highlight {
+      background: linear-gradient(135deg, #fff4dd, #ffdd88);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Dummy Profile Image Style */
+    .profile-dummy-img {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(145deg, #ffd966, #e6b422);
+      border-radius: 50%;
+      box-shadow: 0 0 15px rgba(255, 217, 0, 0.6), 0 0 30px rgba(255, 200, 0, 0.3);
+      border: 2px solid rgba(255, 255, 200, 0.8);
+      transition: transform 0.3s ease;
+    }
+    .profile-dummy-img i {
+      font-size: 2.8rem;
+      color: #2c1e0f;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+    }
+    .profile-dummy-img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 22px #ffd966;
+    }
+
+    .hero-text .tagline {
+      font-size: 1.3rem;
+      color: #ddd3c0;
+      border-left: 4px solid #ffd966;
+      padding-left: 1rem;
+      margin: 1.2rem 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 217, 0, 0.4);
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      color: #fff5e6;
+    }
+
+    .btn-primary {
+      background: #ffd966;
+      color: #0a0a1a;
+      border: none;
+      box-shadow: 0 0 12px rgba(255, 217, 0, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(255, 217, 0, 0.5);
+      background: #ffcd4a;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 217, 0, 0.2);
+      transform: translateY(-3px);
+      border-color: #ffd966;
+    }
+
+    /* 3D card element */
+    .hero-stellar {
+      flex: 1;
+      perspective: 800px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .star-card {
+      width: 280px;
+      height: 340px;
+      background: linear-gradient(145deg, rgba(20, 20, 45, 0.85), rgba(0, 0, 0, 0.7));
+      backdrop-filter: blur(8px);
+      border-radius: 2rem;
+      border: 1px solid rgba(255, 217, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      box-shadow: 0 25px 35px -10px black;
+      transition: transform 0.1s ease;
+      transform-style: preserve-3d;
+    }
+
+    .star-card i {
+      font-size: 4rem;
+      color: #ffd966;
+      filter: drop-shadow(0 0 6px gold);
+    }
+
+    /* about / edu / work sections */
+    .section-title {
+      font-size: 2.4rem;
+      margin-bottom: 2rem;
+      border-left: 6px solid #ffd966;
+      padding-left: 1.2rem;
+      font-weight: 700;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .info-card {
+      background: rgba(15, 15, 35, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 1.8rem;
+      padding: 1.8rem;
+      border: 1px solid rgba(255, 217, 0, 0.25);
+      transition: all 0.3s;
+    }
+
+    .info-card:hover {
+      border-color: rgba(255, 217, 0, 0.8);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.5);
+    }
+
+    .info-card i {
+      font-size: 2.5rem;
+      color: #ffd966;
+      margin-bottom: 1rem;
+    }
+
+    .info-card h3 {
+      font-size: 1.7rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .info-card .date {
+      font-size: 0.85rem;
+      color: #ffd966aa;
+      margin-bottom: 1rem;
+    }
+
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .skill-list span {
+      background: rgba(255, 217, 0, 0.15);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(255, 217, 0, 0.4);
+    }
+
+    /* work / projects */
+    .work-items {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .work-item {
+      background: rgba(10, 10, 25, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 1.4rem;
+      padding: 1.2rem 1.5rem;
+      border-left: 5px solid #ffd966;
+    }
+
+    /* contact + hire section */
+    .contact-hire {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+    }
+
+    .contact-form {
+      flex: 1;
+      background: rgba(15, 15, 35, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 2rem;
+      padding: 2rem;
+      border: 1px solid rgba(255, 217, 0, 0.3);
+    }
+
+    .hire-box {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(255, 217, 0, 0.15), rgba(0,0,0,0.5));
+      backdrop-filter: blur(10px);
+      border-radius: 2rem;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid #ffd966;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255, 217, 0, 0.4);
+      border-radius: 1rem;
+      color: white;
+    }
+
+    .submit-btn {
+      background: #ffd966;
+      color: #0a0a1a;
+      font-weight: bold;
+      border: none;
+      padding: 0.9rem;
+      width: 100%;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .hire-details i {
+      font-size: 2rem;
+      margin: 0.5rem;
+      color: #ffd966;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid rgba(255, 217, 0, 0.3);
+      background: rgba(0,0,0,0.4);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .navbar { flex-direction: column; gap: 0.8rem; }
+      .hero { flex-direction: column-reverse; text-align: center; }
+      .btn-group { justify-content: center; }
+      .section-title { font-size: 1.8rem; }
+      .hero-text h1 { justify-content: center; }
+      .profile-dummy-img { width: 60px; height: 60px; }
+      .profile-dummy-img i { font-size: 2.2rem; }
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Status badge styling */
+    .status-badge {
+      display: inline-block;
+      background: #ffd96620;
+      border: 1px solid #ffd966;
+      border-radius: 20px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #ffd966;
+      margin-left: 0.5rem;
+    }
+    .in-progress {
+      background: #ffaa0020;
+      border-color: #ffaa00;
+      color: #ffaa00;
+    }
+    .completed {
+      background: #4caf5020;
+      border-color: #4caf50;
+      color: #4caf50;
+    }
+
+    /* Personal intro highlight */
+    .personal-intro {
+      background: rgba(255, 217, 0, 0.08);
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      border-left: 3px solid #ffd966;
+    }
+    .personal-intro i {
+      color: #ffd966;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS 3D STARS + SHOOTING STARS / BARISH (rain of stars) -->
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+    <nav class="navbar">
+      <div class="logo"><i class="fas fa-star-of-life"></i> RubyStellar</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#about">About Me</a>
+        <a href="#work">Work</a>
+        <a href="#hire">Hire Me</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero reveal">
+      <div class="hero-text">
+        <div class="greeting"><i class="fas fa-sparkle"></i> ✨ NAMASTE, COSMOS ✨</div>
+        <h1>
+          I'm <span class="name-highlight">Ruby Tripathi</span>
+          <!-- DUMMY IMAGE added here - circular profile avatar with icon -->
+          <div class="profile-dummy-img">
+            <i class="fas fa-user-astronaut"></i>
+          </div>
+        </h1>
+        <div class="tagline">✦ Full-Stack Alchemist ✦ 3D Interactive Artist ✦ Creative Technologist</div>
+        <p>Crafting digital experiences with stardust and code. 5+ years of turning ideas into immersive web realities.</p>
+        <div class="btn-group">
+          <a href="#hire" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Hire Me →</a>
+          <a href="#work" class="btn btn-outline"><i class="fas fa-briefcase"></i> Explore Work</a>
+        </div>
+      </div>
+      <div class="hero-stellar">
+        <div class="star-card" id="tiltStarCard">
+          <i class="fas fa-meteor"></i>
+          <h3>✨ Stardust Dev ✨</h3>
+          <p style="text-align: center; padding: 0 1rem;">Hover + move mouse → 3D tilt</p>
+          <i class="fas fa-mouse-pointer"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Me Section: UP Board + O Level (Session 2025-2026, Sem1 Complete, Sem2 In Progress) -->
+    <section id="about" class="reveal">
+      <h2 class="section-title"><i class="fas fa-user-astronaut"></i> About Me & Education</h2>
+      <div class="grid-2col">
+        <div class="info-card">
+          <i class="fas fa-star"></i>
+          <h3>My Journey ✨</h3>
+          <!-- छोटा सा intro / short personal intro added here -->
+          <div class="personal-intro">
+            <i class="fas fa-quote-left"></i> Namaste! मैं Ruby Tripathi, एक creative technologist और frontend developer हूँ। मुझे कोडिंग के साथ-साथ डिज़ाइन और इंटरैक्टिव कहानियाँ बुनना बहुत पसंद है। मेरा मानना है कि technology और creativity का मिलन जादुई experiences बना सकता है। चाहे वह 3D एनिमेशन हो या responsive websites, मैं हर प्रोजेक्ट में अपना पूरा दिल लगाती हूँ। <i class="fas fa-quote-right"></i>
+          </div>
+          <p>Hello! I'm Ruby Tripathi, a passionate creative technologist with a love for blending code, art, and interactivity. I believe every website should feel like a journey through stardust. I specialize in modern frontend frameworks, 3D web experiences, and immersive storytelling.</p>
+          <p style="margin-top: 1rem;">When I'm not coding, I explore astrophotography and design system animations that spark joy.</p>
+        </div>
+        
+        <div class="info-card">
+          <i class="fas fa-school"></i>
+          <h3>School Education 📚 (UP Board)</h3>
+          <div class="date">🎓 U.P. Board Academic Excellence</div>
+          <p><strong>📖 High School (10th Standard) - 2023</strong><br>🏆 Percentage: <span style="color:#ffd966; font-weight:bold;">85%</span><br>🏫 Board: <strong style="color:#ffd966;">Uttar Pradesh Madhyamik Shiksha Parishad (UP Board)</strong><br> ✨ Achieved scholar badge & top performer in Mathematics & Science.</p>
+          <p style="margin-top: 0.8rem;"><strong>📖 Intermediate (12th Standard) - 2025</strong><br>🏆 Percentage: <span style="color:#ffd966; font-weight:bold;">81%</span><br>🏫 Stream: PCM with Computer Science<br> 🚀 Developed keen interest in web technologies, creative coding and 3D animations during school years under UP Board curriculum.</p>
+          <div class="skill-list">
+            <span>Academic Excellence</span><span>UP Board Merit</span><span>Code Enthusiast</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <i class="fas fa-certificate"></i>
+          <h3>Diploma Course - O Level (NIELIT)</h3>
+          <div class="date">
+            🎓 Session 2025-2026 | NIELIT (DOEACC 'O' Level)
+            <span class="status-badge in-progress"><i class="fas fa-spinner fa-pulse"></i> In Progress</span>
+          </div>
+          <p><strong>📜 O Level Computer Course (NIELIT)</strong><br>🏆 Institution: <strong style="color:#ffd966;">National Institute of Electronics & Information Technology</strong><br>📅 <strong>Academic Session: 2025 – 2026</strong> (Expected Completion: 2026)<br>📚 <strong>Semester 1:</strong> ✅ <strong style="color:#90EE90;">COMPLETED</strong> - Modules: <strong>IT Tools & Web Design</strong>, Internet Technologies, Programming Fundamentals<br>📚 <strong>Semester 2:</strong> 🔄 <strong style="color:#ffaa00;">IN PROGRESS</strong> - Current Modules: Python Programming, C Language, Database Management, Advanced Web Technologies</p>
+          <div class="skill-list">
+            <span>Session 2025-26</span>
+            <span>Sem 1 ✅ Complete</span>
+            <span>IT Tools & Web Design ✅</span>
+            <span>Sem 2 🔄 Ongoing</span>
+            <span>Python</span>
+            <span>C Language</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Additional row for Tech Arsenal (Languages) -->
+      <div class="grid-2col" style="margin-top: 2rem;">
+        <div class="info-card">
+          <i class="fas fa-code"></i>
+          <h3>Tech Arsenal 💻</h3>
+          <p>I master multiple programming languages and modern frameworks to build stellar digital products. Here's my core toolkit:</p>
+          <div class="skill-list" style="margin-top: 1rem;">
+            <span><i class="fab fa-html5"></i> HTML5</span>
+            <span><i class="fab fa-css3-alt"></i> CSS3</span>
+            <span><i class="fab fa-js"></i> JavaScript</span>
+            <span><i class="fab fa-python"></i> Python</span>
+            <span><i class="fas fa-code"></i> C Language</span>
+            <span><i class="fab fa-react"></i> React.js</span>
+            <span><i class="fab fa-node-js"></i> Node.js</span>
+            <span><i class="fas fa-cube"></i> Three.js</span>
+          </div>
+          <p style="margin-top: 1rem;">✨ <strong>Languages:</strong> HTML5, CSS3, JavaScript, Python, C, and more.</p>
+        </div>
+
+        <div class="info-card">
+          <i class="fas fa-graduation-cap"></i>
+          <h3>O Level (2025-2026) - Progress & Skills</h3>
+          <p><strong>✅ Semester 1 (Completed):</strong><br>✔️ <strong>IT Tools & Web Design</strong> (HTML/CSS/JS Basics)<br>✔️ Internet Technology Fundamentals<br>✔️ Programming Fundamentals<br><br>
+          <strong>🔄 Semester 2 (In Progress - 2026):</strong><br>✔️ Programming in Python (Modules Covered)<br>✔️ C Language Fundamentals<br>✔️ Database Management (SQL)<br>✔️ Advanced Web Development</p>
+          <div class="skill-list">
+            <span>Python Programming</span>
+            <span>C Programming</span>
+            <span>Web Development</span>
+            <span>Database (SQL)</span>
+          </div>
+          <p style="margin-top: 0.8rem; font-size:0.85rem;"><i class="fas fa-calendar-alt"></i> Expected O Level Certification: 2026</p>
+        </div>
+      </div>
+      
+      <!-- Extra about text: UP Board + O Level (Session 2025-2026) with IT Tools & Web Design completed in Sem1 -->
+      <div style="margin-top: 2rem; background: rgba(255,217,0,0.05); border-radius: 1.5rem; padding: 1.5rem; border-left: 4px solid #ffd966;">
+        <p style="font-style: italic; font-size: 1.05rem;"><i class="fas fa-quote-left" style="color:#ffd966; margin-right: 8px;"></i> I completed my High School (10th) in 2023 with 85% and Intermediate (12th) in 2025 with 81% from <strong>Uttar Pradesh Board (UP Board)</strong>. I am currently pursuing the <strong>O Level Diploma Course (NIELIT) - Session 2025-2026</strong>. <strong>Semester 1 is successfully completed</strong> with <strong>IT Tools & Web Design</strong> as a key subject, and <strong>Semester 2 is in progress</strong>. My proficiency spans <strong>HTML5, CSS3, JavaScript, Python, and C Language</strong> — allowing me to build everything from low-level logic to stunning interactive web experiences. <i class="fas fa-quote-right" style="color:#ffd966; margin-left: 8px;"></i></p>
+      </div>
+    </section>
+
+    <!-- Work / Job Experience Section (professional full details) -->
+    <section id="work" class="reveal">
+      <h2 class="section-title"><i class="fas fa-briefcase"></i> Professional Journey</h2>
+      <div class="work-items">
+        <div class="work-item">
+          <h3><i class="fas fa-code"></i> Senior Frontend Engineer @ Nebula Interactive</h3>
+          <div class="date">2023 – Present | Remote (Global)</div>
+          <p>Leading design system with dark/light themes, 3D starfall components, real-time dashboards. Increased user engagement by 45% with mesmerizing motion design. Architecting high-performance React + Three.js applications.</p>
+        </div>
+        <div class="work-item">
+          <h3><i class="fas fa-laptop-code"></i> Creative Technologist @ Astral Labs</h3>
+          <div class="date">2021 – 2023 | San Francisco</div>
+          <p>Developed award-winning portfolio websites for global clients, implemented shader-based starfields and interactive storytelling. Mentored junior devs in WebGL and GSAP animations. Shipped 12+ enterprise projects.</p>
+        </div>
+        <div class="work-item">
+          <h3><i class="fas fa-chalkboard-user"></i> Freelance 3D Web Specialist</h3>
+          <div class="date">2019 – Now | Worldwide</div>
+          <p>Delivered 20+ high-end websites featuring particle systems, three.js galaxies, and seamless scroll animations for artists & enterprises. Maintained 100% client satisfaction rate.</p>
+        </div>
+      </div>
+      <div class="skill-list" style="margin-top: 2rem; justify-content: center;">
+        <span>HTML5/CSS3</span><span>JavaScript/ES6+</span><span>Python</span><span>C Language</span><span>React/Next.js</span><span>Three.js/WebGL</span><span>GSAP</span><span>Node.js</span>
+      </div>
+    </section>
+
+    <!-- Hire Me + Contact Section - includes HIRE METHOD & direct details -->
+    <section id="hire" class="reveal">
+      <h2 class="section-title"><i class="fas fa-handshake"></i> Let's Collaborate ✨</h2>
+      <div class="contact-hire">
+        <div class="contact-form">
+          <h3 style="margin-bottom: 1rem;"><i class="fas fa-envelope"></i> Send a message</h3>
+          <input type="text" placeholder="Your full name" id="nameInput" class="input-field">
+          <input type="email" placeholder="Email address" id="emailInput" class="input-field">
+          <textarea rows="3" placeholder="Tell me about your project or collaboration idea..." class="input-field" id="msgInput"></textarea>
+          <button class="submit-btn" id="sendMsgBtn"><i class="fas fa-star"></i> Send Cosmic Message</button>
+          <p style="font-size: 0.8rem; margin-top: 0.8rem;">✨ I'll reply within 12 hours ✨</p>
+        </div>
+        <div class="hire-box">
+          <i class="fas fa-calendar-alt" style="font-size: 2.5rem; color:#ffd966;"></i>
+          <h3>⭐ How to Hire Ruby ? ⭐</h3>
+          <p>📌 <strong>Direct Booking:</strong> Send an email to <span style="color:#ffd966; font-weight:bold;">ruby.t@stellar.dev</span><br>
+          📌 <strong>Freelance Platforms:</strong> Available on Upwork / Toptal (handle: @rubycodes)<br>
+          📌 <strong>Quick Call:</strong> Schedule a discovery meet using the contact form or DM via LinkedIn (Ruby Tripathi).<br>
+          📌 <strong>Phone / WhatsApp:</strong> <span style="color:#ffd966;">+91 98765 43210</span> (text only for scheduling)</p>
+          <div class="hire-details">
+            <i class="fab fa-linkedin"></i> <i class="fab fa-github"></i> <i class="fab fa-twitter"></i> <i class="fab fa-discord"></i>
+          </div>
+          <p style="margin-top: 1rem;">✨ <strong>Hire Me for:</strong> Full-stack development, 3D portfolio, creative websites, technical consultation ✨</p>
+          <button id="copyHireEmailBtn" class="btn" style="margin-top: 1rem; background:#ffd96620; border-color:#ffd966;"><i class="fas fa-copy"></i> Copy Email</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>© 2025 Ruby Tripathi — crafting starry digital realms | UP Board · O Level (2025-2026, Sem1✅ IT Tools & Web Design ✅, Sem2🔄) · HTML5 · CSS3 · JavaScript · Python · C | Every star a story | <i class="fas fa-star-of-life" style="color:#ffd966;"></i> Let's build the extraordinary.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ---------- 3D STARFALL CANVAS BACKGROUND: STARS KI BARISH (ENHANCED) ----------
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let stars = [];
+    let shootingStars = [];
+    const STAR_COUNT = 520;        // denser star rain for spectacular effect
+    const SHOOTING_STAR_COUNT = 10;
+
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random(),
+          radius: Math.random() * 2.4 + 0.6,
+          alpha: Math.random() * 0.7 + 0.3,
+          speedY: 0.0015 + Math.random() * 0.011,   // magical falling rain
+          twinkle: Math.random() * 0.05,
+          colorShift: Math.random() * 0.5
+        });
+      }
+      for (let i = 0; i < SHOOTING_STAR_COUNT; i++) {
+        shootingStars.push({
+          x: Math.random(),
+          y: Math.random() * 0.7,
+          length: 0.07 + Math.random() * 0.08,
+          speed: 0.007 + Math.random() * 0.018,
+          active: true,
+          alpha: 0.95,
+        });
+      }
+    }
+
+    function drawStars() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, '#02020c');
+      grad.addColorStop(0.5, '#0a0a1f');
+      grad.addColorStop(1, '#0f102f');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+      
+      // Draw falling stars (rain of stars - barish)
+      for (let s of stars) {
+        ctx.beginPath();
+        const starX = s.x * width;
+        const starY = s.y * height;
+        ctx.arc(starX, starY, s.radius, 0, Math.PI * 2);
+        const twinkleEffect = 0.6 + 0.4 * Math.sin(Date.now() * s.twinkle);
+        let warmGlow = `rgba(255, 225, 140, ${s.alpha * twinkleEffect})`;
+        ctx.fillStyle = warmGlow;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(starX, starY, s.radius * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 245, 200, 0.95)`;
+        ctx.fill();
+        
+        s.y += s.speedY;
+        if (s.y > 1.0) {
+          s.y = 0;
+          s.x = Math.random();
+          s.radius = Math.random() * 2.2 + 0.7;
+          s.speedY = 0.0015 + Math.random() * 0.012;
+        }
+        s.x += (Math.random() - 0.5) * 0.0012;
+        if (s.x < 0) s.x = 1;
+        if (s.x > 1) s.x = 0;
+      }
+      
+      // Shooting stars (meteor showers)
+      for (let i = 0; i < shootingStars.length; i++) {
+        const m = shootingStars[i];
+        if (m.active) {
+          const fromX = m.x * width;
+          const fromY = m.y * height;
+          const toX = (m.x - m.length) * width;
+          const toY = (m.y + m.length * 0.85) * height;
+          ctx.beginPath();
+          ctx.moveTo(fromX, fromY);
+          ctx.lineTo(toX, toY);
+          ctx.strokeStyle = `rgba(255, 210, 90, ${m.alpha * 0.9})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(fromX, fromY);
+          ctx.lineTo(toX, toY);
+          ctx.strokeStyle = `rgba(255, 180, 50, 0.65)`;
+          ctx.lineWidth = 5.2;
+          ctx.stroke();
+          
+          m.x -= m.speed * 0.65;
+          m.y += m.speed;
+          if (m.x < -0.3 || m.y > 1.3) {
+            m.x = Math.random();
+            m.y = Math.random() * 0.25;
+            m.speed = 0.008 + Math.random() * 0.017;
+          }
+        }
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    function handleResize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    window.addEventListener('resize', () => {
+      handleResize();
+    });
+    handleResize();
+    initStars();
+    drawStars();
+
+    // periodic refresh of falling stars
+    setInterval(() => {
+      for (let i = 0; i < 70; i++) {
+        if (stars[i]) stars[i].y = -0.05;
+      }
+    }, 3800);
+    
+    // 3D TILT CARD for hero
+    const tiltCard = document.getElementById('tiltStarCard');
+    if (tiltCard) {
+      tiltCard.addEventListener('mousemove', (e) => {
+        const rect = tiltCard.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -14;
+        const rotateY = ((x - centerX) / centerX) * 14;
+        tiltCard.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+      });
+      tiltCard.addEventListener('mouseleave', () => {
+        tiltCard.style.transform = `perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)`;
+      });
+    }
+    
+    // Scroll reveal observer
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.2 });
+    reveals.forEach(el => obs.observe(el));
+    
+    setTimeout(() => {
+      reveals.forEach(r => {
+        const rect = r.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) r.classList.add('active');
+      });
+    }, 200);
+    
+    // smooth internal anchor scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === "#") return;
+        const el = document.querySelector(targetId);
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+    
+    // Hire section interactive + copy email
+    const sendBtn = document.getElementById('sendMsgBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        const name = document.getElementById('nameInput')?.value.trim() || 'stellar friend';
+        alert(`🌠✨ Thanks ${name}! Ruby Tripathi will reach out within 12h with cosmic ideas. Let's build something stellar ✨🌠`);
+      });
+    }
+    const copyEmailBtn = document.getElementById('copyHireEmailBtn');
+    if (copyEmailBtn) {
+      copyEmailBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText('ruby.t@stellar.dev');
+        alert('📧 Email copied: ruby.t@stellar.dev — Excited to collaborate on your next galaxy project.');
+      });
+    }
+  </script>
+</body>
+</html>
